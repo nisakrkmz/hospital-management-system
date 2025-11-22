@@ -1,0 +1,39 @@
+1
+00:00:01,000 --> 00:00:05,450
+Dashboard metrikleri yüklendi
+
+2
+00:00:06,200 --> 00:00:10,650
+Doktor listesine geçtim, Dr Endurance 1 ekleniyor
+
+3
+00:00:11,400 --> 00:00:15,850
+Hasta listesine geçtim, Patient 1 ekleniyor
+
+4
+00:00:16,600 --> 00:00:21,050
+Randevu planlıyorum, Dr Endurance 1 ile Patient 1
+
+5
+00:00:21,800 --> 00:00:26,250
+Dashboard'a döndüm, sayılar kontrol edildi
+
+6
+00:00:27,000 --> 00:00:31,450
+Doktor listesine geçtim, Dr Endurance 2 ekleniyor
+
+7
+00:00:33,437 --> 00:00:37,887
+Hasta listesine geçtim, Patient 2 ekleniyor
+
+8
+00:00:40,702 --> 00:00:45,152
+Randevu planlıyorum, Dr Endurance 2 ile Patient 2
+
+9
+00:00:49,802 --> 00:00:54,252
+Dashboard'a döndüm, sayılar kontrol edildi
+
+10
+00:00:55,002 --> 00:00:59,452
+Tüm akış tamamlandı

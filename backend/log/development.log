@@ -1,0 +1,813 @@
+  [1m[35m (312.5ms)[0m  [1m[35mCREATE DATABASE "hospital_management_development" ENCODING = 'unicode'[0m
+  [1m[35m (64.9ms)[0m  [1m[35mCREATE DATABASE "hospital_management_test" ENCODING = 'unicode'[0m
+  [1m[35m (23.4ms)[0m  [1m[35mCREATE TABLE "schema_migrations" ("version" character varying NOT NULL PRIMARY KEY)[0m
+  [1m[35m (8.5ms)[0m  [1m[35mCREATE TABLE "ar_internal_metadata" ("key" character varying NOT NULL PRIMARY KEY, "value" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL)[0m
+  [1m[35m (2.0ms)[0m  [1m[34mSELECT pg_try_advisory_lock(6392678859924213150)[0m
+  [1m[36mActiveRecord::SchemaMigration Load (1.3ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+  [1m[36mActiveRecord::InternalMetadata Load (0.9ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = $1 ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1[0m  [[nil, "environment"]]
+  [1m[36mActiveRecord::InternalMetadata Create (7.1ms)[0m  [1m[32mINSERT INTO "ar_internal_metadata" ("key", "value", "created_at", "updated_at") VALUES ('environment', 'development', '2025-11-21 08:30:17.994762', '2025-11-21 08:30:17.994766') RETURNING "key"[0m
+Migrating to CreateInitialTables (20231027000000)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (23.4ms)[0m  [1m[35mCREATE TABLE "users" ("id" bigserial primary key, "email" character varying, "password_digest" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL)[0m
+  [1m[35m (7.9ms)[0m  [1m[35mCREATE TABLE "hospitals" ("id" bigserial primary key, "name" character varying, "address" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL)[0m
+  [1m[35m (15.1ms)[0m  [1m[35mCREATE TABLE "departments" ("id" bigserial primary key, "name" character varying, "hospital_id" bigint NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_83184f1236"
+FOREIGN KEY ("hospital_id")
+  REFERENCES "hospitals" ("id")
+)[0m
+  [1m[35m (5.6ms)[0m  [1m[35mCREATE INDEX "index_departments_on_hospital_id" ON "departments" ("hospital_id")[0m
+  [1m[35m (16.7ms)[0m  [1m[35mCREATE TABLE "doctors" ("id" bigserial primary key, "name" character varying, "specialization" character varying, "department_id" bigint NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_9949b76d4c"
+FOREIGN KEY ("department_id")
+  REFERENCES "departments" ("id")
+)[0m
+  [1m[35m (3.8ms)[0m  [1m[35mCREATE INDEX "index_doctors_on_department_id" ON "doctors" ("department_id")[0m
+  [1m[35m (14.9ms)[0m  [1m[35mCREATE TABLE "patients" ("id" bigserial primary key, "name" character varying, "age" integer, "gender" character varying, "contact" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL)[0m
+  [1m[35m (13.3ms)[0m  [1m[35mCREATE TABLE "appointments" ("id" bigserial primary key, "doctor_id" bigint NOT NULL, "patient_id" bigint NOT NULL, "date" timestamp(6), "status" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_8db8e1e8a5"
+FOREIGN KEY ("doctor_id")
+  REFERENCES "doctors" ("id")
+, CONSTRAINT "fk_rails_c63da04ab4"
+FOREIGN KEY ("patient_id")
+  REFERENCES "patients" ("id")
+)[0m
+  [1m[35m (3.2ms)[0m  [1m[35mCREATE INDEX "index_appointments_on_doctor_id" ON "appointments" ("doctor_id")[0m
+  [1m[35m (6.2ms)[0m  [1m[35mCREATE INDEX "index_appointments_on_patient_id" ON "appointments" ("patient_id")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (1.3ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20231027000000') RETURNING "version"[0m
+  [1m[36mTRANSACTION (1.7ms)[0m  [1m[35mCOMMIT[0m
+  [1m[35m (0.6ms)[0m  [1m[34mSELECT pg_advisory_unlock(6392678859924213150)[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.4ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.1ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mUser Exists? (13.4ms)[0m  [1m[34mSELECT 1 AS one FROM "users" WHERE "users"."email" = $1 LIMIT $2[0m  [["email", "admin@example.com"], ["LIMIT", 1]]
+  [1m[36mUser Create (2.5ms)[0m  [1m[32mINSERT INTO "users" ("email", "password_digest", "created_at", "updated_at") VALUES ($1, $2, $3, $4) RETURNING "id"[0m  [["email", "admin@example.com"], ["password_digest", "$2a$12$QFxc/Z6v62E.j5nuYSg4W.zA7jkofhnZkmmCsLfSdeJit0DM82Jlq"], ["created_at", "2025-11-21 08:30:19.321283"], ["updated_at", "2025-11-21 08:30:19.321283"]]
+  [1m[36mTRANSACTION (2.7ms)[0m  [1m[35mCOMMIT[0m
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mHospital Create (9.9ms)[0m  [1m[32mINSERT INTO "hospitals" ("name", "address", "created_at", "updated_at") VALUES ($1, $2, $3, $4) RETURNING "id"[0m  [["name", "City Hospital"], ["address", "123 Main St"], ["created_at", "2025-11-21 08:30:19.625530"], ["updated_at", "2025-11-21 08:30:19.625530"]]
+  [1m[36mTRANSACTION (2.9ms)[0m  [1m[35mCOMMIT[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mDepartment Create (3.3ms)[0m  [1m[32mINSERT INTO "departments" ("name", "hospital_id", "created_at", "updated_at") VALUES ($1, $2, $3, $4) RETURNING "id"[0m  [["name", "Cardiology"], ["hospital_id", 1], ["created_at", "2025-11-21 08:30:19.890472"], ["updated_at", "2025-11-21 08:30:19.890472"]]
+  [1m[36mTRANSACTION (3.1ms)[0m  [1m[35mCOMMIT[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mDepartment Create (3.0ms)[0m  [1m[32mINSERT INTO "departments" ("name", "hospital_id", "created_at", "updated_at") VALUES ($1, $2, $3, $4) RETURNING "id"[0m  [["name", "Neurology"], ["hospital_id", 1], ["created_at", "2025-11-21 08:30:19.902109"], ["updated_at", "2025-11-21 08:30:19.902109"]]
+  [1m[36mTRANSACTION (1.5ms)[0m  [1m[35mCOMMIT[0m
+  [1m[36mTRANSACTION (0.9ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mDoctor Create (9.4ms)[0m  [1m[32mINSERT INTO "doctors" ("name", "specialization", "department_id", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5) RETURNING "id"[0m  [["name", "Dr. Smith"], ["specialization", "Cardiologist"], ["department_id", 1], ["created_at", "2025-11-21 08:30:20.117471"], ["updated_at", "2025-11-21 08:30:20.117471"]]
+  [1m[36mTRANSACTION (2.1ms)[0m  [1m[35mCOMMIT[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mDoctor Create (2.0ms)[0m  [1m[32mINSERT INTO "doctors" ("name", "specialization", "department_id", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5) RETURNING "id"[0m  [["name", "Dr. Jones"], ["specialization", "Neurologist"], ["department_id", 2], ["created_at", "2025-11-21 08:30:20.138169"], ["updated_at", "2025-11-21 08:30:20.138169"]]
+  [1m[36mTRANSACTION (1.7ms)[0m  [1m[35mCOMMIT[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mPatient Create (2.3ms)[0m  [1m[32mINSERT INTO "patients" ("name", "age", "gender", "contact", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["name", "John Doe"], ["age", 30], ["gender", "Male"], ["contact", "555-0101"], ["created_at", "2025-11-21 08:30:20.204729"], ["updated_at", "2025-11-21 08:30:20.204729"]]
+  [1m[36mTRANSACTION (1.5ms)[0m  [1m[35mCOMMIT[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mPatient Create (4.4ms)[0m  [1m[32mINSERT INTO "patients" ("name", "age", "gender", "contact", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["name", "Jane Doe"], ["age", 25], ["gender", "Female"], ["contact", "555-0102"], ["created_at", "2025-11-21 08:30:20.211919"], ["updated_at", "2025-11-21 08:30:20.211919"]]
+  [1m[36mTRANSACTION (1.6ms)[0m  [1m[35mCOMMIT[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mAppointment Create (3.1ms)[0m  [1m[32mINSERT INTO "appointments" ("doctor_id", "patient_id", "date", "status", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["doctor_id", 1], ["patient_id", 1], ["date", "2025-11-22 08:30:20.280884"], ["status", "Scheduled"], ["created_at", "2025-11-21 08:30:20.294941"], ["updated_at", "2025-11-21 08:30:20.294941"]]
+  [1m[36mTRANSACTION (1.8ms)[0m  [1m[35mCOMMIT[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mAppointment Create (1.8ms)[0m  [1m[32mINSERT INTO "appointments" ("doctor_id", "patient_id", "date", "status", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["doctor_id", 2], ["patient_id", 2], ["date", "2025-11-23 08:30:20.303228"], ["status", "Scheduled"], ["created_at", "2025-11-21 08:30:20.303680"], ["updated_at", "2025-11-21 08:30:20.303680"]]
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT[0m
+Started OPTIONS "/api/v1/login" for ::1 at 2025-11-21 11:36:37 +0300
+Started OPTIONS "/api/v1/login" for ::1 at 2025-11-21 11:36:37 +0300
+  [1m[36mActiveRecord::SchemaMigration Load (2.2ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+  
+ActionController::RoutingError (No route matches [OPTIONS] "/api/v1/login"):
+  
+  
+ActionController::RoutingError (No route matches [OPTIONS] "/api/v1/login"):
+  
+Started GET "/api/v1/doctors" for ::1 at 2025-11-21 11:40:22 +0300
+Processing by Api::V1::DoctorsController#index as HTML
+Started GET "/api/v1/patients" for ::1 at 2025-11-21 11:40:23 +0300
+  [1m[36mDoctor Load (3.0ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors"[0m
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.5ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.4ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Completed 200 OK in 891ms (Views: 262.5ms | ActiveRecord: 58.7ms | Allocations: 28762)
+
+
+Started GET "/api/v1/doctors" for ::1 at 2025-11-21 11:40:24 +0300
+Processing by Api::V1::PatientsController#index as HTML
+Processing by Api::V1::DoctorsController#index as HTML
+  [1m[36mPatient Load (2.4ms)[0m  [1m[34mSELECT "patients".* FROM "patients"[0m
+  ↳ app/controllers/api/v1/patients_controller.rb:6:in 'Api::V1::PatientsController#index'
+Completed 200 OK in 147ms (Views: 24.7ms | ActiveRecord: 7.6ms | Allocations: 10209)
+
+
+  [1m[36mDoctor Load (5.5ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors"[0m
+Started GET "/api/v1/patients" for ::1 at 2025-11-21 11:40:24 +0300
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.9ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (1.0ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Completed 200 OK in 201ms (Views: 111.3ms | ActiveRecord: 49.1ms | Allocations: 21010)
+
+
+Processing by Api::V1::PatientsController#index as HTML
+  [1m[36mPatient Load (50.1ms)[0m  [1m[34mSELECT "patients".* FROM "patients"[0m
+  ↳ app/controllers/api/v1/patients_controller.rb:6:in 'Api::V1::PatientsController#index'
+Completed 200 OK in 63ms (Views: 11.8ms | ActiveRecord: 49.9ms | Allocations: 776)
+
+
+Started GET "/api/v1/appointments" for ::1 at 2025-11-21 11:40:28 +0300
+Processing by Api::V1::AppointmentsController#index as HTML
+  [1m[36mAppointment Load (1.8ms)[0m  [1m[34mSELECT "appointments".* FROM "appointments"[0m
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (1.0ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.4ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.2ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.5ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+Completed 200 OK in 51ms (Views: 19.2ms | ActiveRecord: 5.5ms | Allocations: 9907)
+
+
+Started GET "/api/v1/appointments" for ::1 at 2025-11-21 11:40:28 +0300
+Processing by Api::V1::AppointmentsController#index as HTML
+  [1m[36mAppointment Load (1.1ms)[0m  [1m[34mSELECT "appointments".* FROM "appointments"[0m
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.3ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.2ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.8ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.3ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+Completed 200 OK in 25ms (Views: 21.9ms | ActiveRecord: 2.7ms | Allocations: 4121)
+
+
+Started GET "/api/v1/patients" for ::1 at 2025-11-21 11:42:00 +0300
+Processing by Api::V1::PatientsController#index as HTML
+  [1m[36mPatient Load (0.8ms)[0m  [1m[34mSELECT "patients".* FROM "patients"[0m
+  ↳ app/controllers/api/v1/patients_controller.rb:6:in 'Api::V1::PatientsController#index'
+Completed 200 OK in 4ms (Views: 2.6ms | ActiveRecord: 0.8ms | Allocations: 771)
+
+
+Started GET "/api/v1/patients" for ::1 at 2025-11-21 11:42:00 +0300
+Processing by Api::V1::PatientsController#index as HTML
+  [1m[36mPatient Load (1.0ms)[0m  [1m[34mSELECT "patients".* FROM "patients"[0m
+  ↳ app/controllers/api/v1/patients_controller.rb:6:in 'Api::V1::PatientsController#index'
+Completed 200 OK in 4ms (Views: 3.3ms | ActiveRecord: 1.0ms | Allocations: 757)
+
+
+Started GET "/api/v1/doctors" for ::1 at 2025-11-21 11:42:02 +0300
+Processing by Api::V1::DoctorsController#index as HTML
+  [1m[36mDoctor Load (0.5ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors"[0m
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.3ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.6ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Completed 200 OK in 45ms (Views: 43.8ms | ActiveRecord: 1.3ms | Allocations: 2413)
+
+
+Started GET "/api/v1/doctors" for ::1 at 2025-11-21 11:42:02 +0300
+Processing by Api::V1::DoctorsController#index as HTML
+  [1m[36mDoctor Load (0.4ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors"[0m
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.5ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.4ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Completed 200 OK in 37ms (Views: 35.5ms | ActiveRecord: 1.2ms | Allocations: 2410)
+
+
+Started GET "/api/v1/appointments" for ::1 at 2025-11-21 11:42:03 +0300
+Processing by Api::V1::AppointmentsController#index as HTML
+  [1m[36mAppointment Load (0.4ms)[0m  [1m[34mSELECT "appointments".* FROM "appointments"[0m
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.6ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.2ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.6ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.3ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+Completed 200 OK in 29ms (Views: 27.0ms | ActiveRecord: 2.0ms | Allocations: 4119)
+
+
+Started GET "/api/v1/appointments" for ::1 at 2025-11-21 11:42:04 +0300
+Processing by Api::V1::AppointmentsController#index as HTML
+  [1m[36mAppointment Load (0.5ms)[0m  [1m[34mSELECT "appointments".* FROM "appointments"[0m
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.8ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.3ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.2ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (1.5ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+Completed 200 OK in 78ms (Views: 74.7ms | ActiveRecord: 3.3ms | Allocations: 4120)
+
+
+Started GET "/api/v1/appointments" for ::1 at 2025-11-21 11:48:11 +0300
+Processing by Api::V1::AppointmentsController#index as HTML
+  [1m[36mAppointment Load (97.7ms)[0m  [1m[34mSELECT "appointments".* FROM "appointments"[0m
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.8ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (1.0ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.5ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.5ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+Completed 200 OK in 239ms (Views: 98.2ms | ActiveRecord: 130.2ms | Allocations: 7183)
+
+
+Started GET "/api/v1/hospitals" for ::1 at 2025-11-21 11:48:55 +0300
+Processing by Api::V1::HospitalsController#index as HTML
+  [1m[36mHospital Load (2.0ms)[0m  [1m[34mSELECT "hospitals".* FROM "hospitals"[0m
+  ↳ app/controllers/api/v1/hospitals_controller.rb:6:in 'Api::V1::HospitalsController#index'
+Completed 200 OK in 170ms (Views: 51.1ms | ActiveRecord: 27.9ms | Allocations: 5031)
+
+
+Started GET "/api/v1/patients" for ::1 at 2025-11-21 11:49:10 +0300
+Processing by Api::V1::PatientsController#index as HTML
+  [1m[36mPatient Load (0.6ms)[0m  [1m[34mSELECT "patients".* FROM "patients"[0m
+  ↳ app/controllers/api/v1/patients_controller.rb:6:in 'Api::V1::PatientsController#index'
+Completed 200 OK in 9ms (Views: 6.8ms | ActiveRecord: 0.6ms | Allocations: 759)
+
+
+Started GET "/api/v1/patients" for ::1 at 2025-11-21 11:49:10 +0300
+Processing by Api::V1::PatientsController#index as HTML
+  [1m[36mPatient Load (0.8ms)[0m  [1m[34mSELECT "patients".* FROM "patients"[0m
+  ↳ app/controllers/api/v1/patients_controller.rb:6:in 'Api::V1::PatientsController#index'
+Completed 200 OK in 7ms (Views: 4.9ms | ActiveRecord: 0.8ms | Allocations: 757)
+
+
+Started GET "/api/v1/appointments" for ::1 at 2025-11-21 11:49:13 +0300
+Processing by Api::V1::AppointmentsController#index as HTML
+  [1m[36mAppointment Load (0.8ms)[0m  [1m[34mSELECT "appointments".* FROM "appointments"[0m
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.5ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.9ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.4ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.8ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+Completed 200 OK in 41ms (Views: 37.5ms | ActiveRecord: 3.4ms | Allocations: 4124)
+
+
+Started GET "/api/v1/appointments" for ::1 at 2025-11-21 11:49:13 +0300
+Processing by Api::V1::AppointmentsController#index as HTML
+  [1m[36mAppointment Load (0.5ms)[0m  [1m[34mSELECT "appointments".* FROM "appointments"[0m
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.3ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.9ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.4ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.5ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+Completed 200 OK in 32ms (Views: 29.7ms | ActiveRecord: 2.3ms | Allocations: 4120)
+
+
+Started GET "/api/v1/doctors" for ::1 at 2025-11-21 11:49:14 +0300
+Processing by Api::V1::DoctorsController#index as HTML
+  [1m[36mDoctor Load (0.5ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors"[0m
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.6ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.3ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Completed 200 OK in 12ms (Views: 10.1ms | ActiveRecord: 1.4ms | Allocations: 2414)
+
+
+Started GET "/api/v1/doctors" for ::1 at 2025-11-21 11:49:14 +0300
+Processing by Api::V1::DoctorsController#index as HTML
+  [1m[36mDoctor Load (1.4ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors"[0m
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.3ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.2ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Completed 200 OK in 15ms (Views: 12.4ms | ActiveRecord: 1.8ms | Allocations: 2410)
+
+
+Started GET "/api/v1/patients" for ::1 at 2025-11-21 11:49:16 +0300
+Processing by Api::V1::PatientsController#index as HTML
+  [1m[36mPatient Load (0.5ms)[0m  [1m[34mSELECT "patients".* FROM "patients"[0m
+  ↳ app/controllers/api/v1/patients_controller.rb:6:in 'Api::V1::PatientsController#index'
+Completed 200 OK in 3ms (Views: 2.5ms | ActiveRecord: 0.4ms | Allocations: 757)
+
+
+Started GET "/api/v1/patients" for ::1 at 2025-11-21 11:49:16 +0300
+Processing by Api::V1::PatientsController#index as HTML
+  [1m[36mPatient Load (0.5ms)[0m  [1m[34mSELECT "patients".* FROM "patients"[0m
+  ↳ app/controllers/api/v1/patients_controller.rb:6:in 'Api::V1::PatientsController#index'
+Completed 200 OK in 3ms (Views: 2.9ms | ActiveRecord: 0.4ms | Allocations: 757)
+
+
+Started GET "/api/v1/doctors" for ::1 at 2025-11-21 11:49:18 +0300
+Processing by Api::V1::DoctorsController#index as HTML
+  [1m[36mDoctor Load (0.7ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors"[0m
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.6ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.3ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Completed 200 OK in 13ms (Views: 11.5ms | ActiveRecord: 1.5ms | Allocations: 2410)
+
+
+Started GET "/api/v1/doctors" for ::1 at 2025-11-21 11:49:18 +0300
+Processing by Api::V1::DoctorsController#index as HTML
+  [1m[36mDoctor Load (0.3ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors"[0m
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.2ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.2ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Completed 200 OK in 12ms (Views: 10.8ms | ActiveRecord: 0.7ms | Allocations: 2410)
+
+
+Started GET "/api/v1/patients" for ::1 at 2025-11-21 11:49:19 +0300
+Processing by Api::V1::PatientsController#index as HTML
+  [1m[36mPatient Load (1.8ms)[0m  [1m[34mSELECT "patients".* FROM "patients"[0m
+  ↳ app/controllers/api/v1/patients_controller.rb:6:in 'Api::V1::PatientsController#index'
+Completed 200 OK in 7ms (Views: 4.9ms | ActiveRecord: 1.6ms | Allocations: 757)
+
+
+Started GET "/api/v1/patients" for ::1 at 2025-11-21 11:49:19 +0300
+Processing by Api::V1::PatientsController#index as HTML
+  [1m[36mPatient Load (0.5ms)[0m  [1m[34mSELECT "patients".* FROM "patients"[0m
+  ↳ app/controllers/api/v1/patients_controller.rb:6:in 'Api::V1::PatientsController#index'
+Completed 200 OK in 7ms (Views: 6.2ms | ActiveRecord: 0.5ms | Allocations: 757)
+
+
+Started GET "/api/v1/patients" for 127.0.0.1 at 2025-11-21 11:50:29 +0300
+  [1m[36mActiveRecord::SchemaMigration Load (3.4ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+Processing by Api::V1::PatientsController#index as HTML
+  [1m[36mPatient Load (1.6ms)[0m  [1m[34mSELECT "patients".* FROM "patients"[0m
+  ↳ app/controllers/api/v1/patients_controller.rb:6:in 'Api::V1::PatientsController#index'
+Completed 200 OK in 324ms (Views: 51.6ms | ActiveRecord: 12.2ms | Allocations: 19225)
+
+
+Started GET "/api/v1/appointments" for 127.0.0.1 at 2025-11-21 11:52:04 +0300
+Processing by Api::V1::AppointmentsController#index as HTML
+  [1m[36mAppointment Load (9.3ms)[0m  [1m[34mSELECT "appointments".* FROM "appointments"[0m
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (2.1ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.9ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.6ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (1.3ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+Completed 200 OK in 296ms (Views: 177.5ms | ActiveRecord: 31.8ms | Allocations: 16898)
+
+
+  [1m[35m (4.7ms)[0m  [1m[35mCREATE DATABASE "hospital_management_development" ENCODING = 'unicode'[0m
+  [1m[35m (0.7ms)[0m  [1m[35mCREATE DATABASE "hospital_management_test" ENCODING = 'unicode'[0m
+  [1m[35m (6.7ms)[0m  [1m[34mSELECT pg_try_advisory_lock(6392678859924213150)[0m
+  [1m[36mActiveRecord::SchemaMigration Load (4.1ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+  [1m[36mActiveRecord::InternalMetadata Load (7.8ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = $1 ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1[0m  [[nil, "environment"]]
+  [1m[35m (0.5ms)[0m  [1m[34mSELECT pg_advisory_unlock(6392678859924213150)[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.3ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.6ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mUser Exists? (9.0ms)[0m  [1m[34mSELECT 1 AS one FROM "users" WHERE "users"."email" = $1 LIMIT $2[0m  [["email", "admin@example.com"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[31mROLLBACK[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mHospital Create (13.0ms)[0m  [1m[32mINSERT INTO "hospitals" ("name", "address", "created_at", "updated_at") VALUES ($1, $2, $3, $4) RETURNING "id"[0m  [["name", "City Hospital"], ["address", "123 Main St"], ["created_at", "2025-11-22 12:45:05.648987"], ["updated_at", "2025-11-22 12:45:05.648987"]]
+  [1m[36mTRANSACTION (2.8ms)[0m  [1m[35mCOMMIT[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mDepartment Create (9.8ms)[0m  [1m[32mINSERT INTO "departments" ("name", "hospital_id", "created_at", "updated_at") VALUES ($1, $2, $3, $4) RETURNING "id"[0m  [["name", "Cardiology"], ["hospital_id", 2], ["created_at", "2025-11-22 12:45:05.766727"], ["updated_at", "2025-11-22 12:45:05.766727"]]
+  [1m[36mTRANSACTION (2.2ms)[0m  [1m[35mCOMMIT[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mDepartment Create (4.0ms)[0m  [1m[32mINSERT INTO "departments" ("name", "hospital_id", "created_at", "updated_at") VALUES ($1, $2, $3, $4) RETURNING "id"[0m  [["name", "Neurology"], ["hospital_id", 2], ["created_at", "2025-11-22 12:45:05.784290"], ["updated_at", "2025-11-22 12:45:05.784290"]]
+  [1m[36mTRANSACTION (3.6ms)[0m  [1m[35mCOMMIT[0m
+  [1m[36mTRANSACTION (0.7ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mDoctor Create (7.1ms)[0m  [1m[32mINSERT INTO "doctors" ("name", "specialization", "department_id", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5) RETURNING "id"[0m  [["name", "Dr. Smith"], ["specialization", "Cardiologist"], ["department_id", 3], ["created_at", "2025-11-22 12:45:05.873697"], ["updated_at", "2025-11-22 12:45:05.873697"]]
+  [1m[36mTRANSACTION (3.0ms)[0m  [1m[35mCOMMIT[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mDoctor Create (2.9ms)[0m  [1m[32mINSERT INTO "doctors" ("name", "specialization", "department_id", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5) RETURNING "id"[0m  [["name", "Dr. Jones"], ["specialization", "Neurologist"], ["department_id", 4], ["created_at", "2025-11-22 12:45:05.895359"], ["updated_at", "2025-11-22 12:45:05.895359"]]
+  [1m[36mTRANSACTION (1.8ms)[0m  [1m[35mCOMMIT[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mPatient Create (3.7ms)[0m  [1m[32mINSERT INTO "patients" ("name", "age", "gender", "contact", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["name", "John Doe"], ["age", 30], ["gender", "Male"], ["contact", "555-0101"], ["created_at", "2025-11-22 12:45:05.963218"], ["updated_at", "2025-11-22 12:45:05.963218"]]
+  [1m[36mTRANSACTION (2.8ms)[0m  [1m[35mCOMMIT[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mPatient Create (2.6ms)[0m  [1m[32mINSERT INTO "patients" ("name", "age", "gender", "contact", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["name", "Jane Doe"], ["age", 25], ["gender", "Female"], ["contact", "555-0102"], ["created_at", "2025-11-22 12:45:05.978793"], ["updated_at", "2025-11-22 12:45:05.978793"]]
+  [1m[36mTRANSACTION (1.7ms)[0m  [1m[35mCOMMIT[0m
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mAppointment Create (13.8ms)[0m  [1m[32mINSERT INTO "appointments" ("doctor_id", "patient_id", "date", "status", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["doctor_id", 3], ["patient_id", 3], ["date", "2025-11-23 12:45:06.017718"], ["status", "Scheduled"], ["created_at", "2025-11-22 12:45:06.035311"], ["updated_at", "2025-11-22 12:45:06.035311"]]
+  [1m[36mTRANSACTION (1.6ms)[0m  [1m[35mCOMMIT[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mAppointment Create (6.5ms)[0m  [1m[32mINSERT INTO "appointments" ("doctor_id", "patient_id", "date", "status", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["doctor_id", 4], ["patient_id", 4], ["date", "2025-11-24 12:45:06.055982"], ["status", "Scheduled"], ["created_at", "2025-11-22 12:45:06.056877"], ["updated_at", "2025-11-22 12:45:06.056877"]]
+  [1m[36mTRANSACTION (2.0ms)[0m  [1m[35mCOMMIT[0m
+  [1m[35m (6.0ms)[0m  [1m[35mCREATE DATABASE "hospital_management_development" ENCODING = 'unicode'[0m
+  [1m[35m (2.3ms)[0m  [1m[35mCREATE DATABASE "hospital_management_test" ENCODING = 'unicode'[0m
+  [1m[35m (0.9ms)[0m  [1m[34mSELECT pg_try_advisory_lock(6392678859924213150)[0m
+  [1m[36mActiveRecord::SchemaMigration Load (1.6ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+  [1m[36mActiveRecord::InternalMetadata Load (1.3ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = $1 ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1[0m  [[nil, "environment"]]
+  [1m[35m (0.2ms)[0m  [1m[34mSELECT pg_advisory_unlock(6392678859924213150)[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.2ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+Started GET "/api/v1/patients" for 172.28.128.1 at 2025-11-22 16:04:29 +0300
+Started GET "/api/v1/appointments" for 172.28.128.1 at 2025-11-22 16:04:29 +0300
+Started GET "/api/v1/doctors" for 172.28.128.1 at 2025-11-22 16:04:29 +0300
+  [1m[36mActiveRecord::SchemaMigration Load (4.8ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+Processing by Api::V1::AppointmentsController#index as HTML
+Processing by Api::V1::PatientsController#index as HTML
+Processing by Api::V1::DoctorsController#index as HTML
+  [1m[36mAppointment Load (10.7ms)[0m  [1m[34mSELECT "appointments".* FROM "appointments"[0m
+  [1m[36mPatient Load (1.9ms)[0m  [1m[34mSELECT "patients".* FROM "patients"[0m
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  ↳ app/controllers/api/v1/patients_controller.rb:6:in 'Api::V1::PatientsController#index'
+  [1m[36mDoctor Load (5.6ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors"[0m
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Completed 200 OK in 375ms (Views: 56.3ms | ActiveRecord: 45.3ms | Allocations: 37134)
+
+
+  [1m[36mDoctor Load (1.0ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.4ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDepartment Load (4.8ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDoctor Load (1.6ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.6ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.7ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.7ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (1.4ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  [1m[36mDepartment Load (0.7ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mPatient Load (0.7ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  [1m[36mDepartment Load (0.5ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Completed 200 OK in 491ms (Views: 147.8ms | ActiveRecord: 53.2ms | Allocations: 55084)
+
+
+  [1m[36mDepartment Load (4.0ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Completed 200 OK in 486ms (Views: 159.0ms | ActiveRecord: 53.0ms | Allocations: 55930)
+
+
+Started GET "/api/v1/doctors" for 172.28.128.1 at 2025-11-22 16:04:47 +0300
+Started GET "/api/v1/departments" for 172.28.128.1 at 2025-11-22 16:04:48 +0300
+Processing by Api::V1::DoctorsController#index as HTML
+  [1m[36mDoctor Load (1.5ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors"[0m
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.6ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.8ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.7ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+Processing by Api::V1::DepartmentsController#index as HTML
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (1.4ms)[0m  [1m[34mSELECT "departments".* FROM "departments"[0m
+  [1m[36mDepartment Load (0.4ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/departments_controller.rb:6:in 'Api::V1::DepartmentsController#index'
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Completed 200 OK in 261ms (Views: 259.5ms | ActiveRecord: 1.4ms | Allocations: 1834)
+
+
+Completed 200 OK in 1265ms (Views: 1259.9ms | ActiveRecord: 3.9ms | Allocations: 5837)
+
+
+Started GET "/api/v1/departments" for 172.28.128.1 at 2025-11-22 16:04:52 +0300
+Started GET "/api/v1/doctors" for 172.28.128.1 at 2025-11-22 16:04:52 +0300
+Processing by Api::V1::DoctorsController#index as HTML
+  [1m[36mDoctor Load (0.7ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors"[0m
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.4ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.6ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Processing by Api::V1::DepartmentsController#index as HTML
+  [1m[36mDepartment Load (1.3ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (1.3ms)[0m  [1m[34mSELECT "departments".* FROM "departments"[0m
+  [1m[36mDepartment Load (0.5ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/departments_controller.rb:6:in 'Api::V1::DepartmentsController#index'
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Completed 200 OK in 119ms (Views: 117.1ms | ActiveRecord: 1.3ms | Allocations: 2285)
+
+
+Completed 200 OK in 313ms (Views: 309.6ms | ActiveRecord: 3.3ms | Allocations: 5279)
+
+
+Started GET "/api/v1/patients" for 172.28.128.1 at 2025-11-22 16:05:02 +0300
+Processing by Api::V1::PatientsController#index as HTML
+  [1m[36mPatient Load (1.5ms)[0m  [1m[34mSELECT "patients".* FROM "patients"[0m
+  ↳ app/controllers/api/v1/patients_controller.rb:6:in 'Api::V1::PatientsController#index'
+Completed 200 OK in 9ms (Views: 7.1ms | ActiveRecord: 1.5ms | Allocations: 876)
+
+
+Started GET "/api/v1/patients" for 172.28.128.1 at 2025-11-22 16:05:03 +0300
+Processing by Api::V1::PatientsController#index as HTML
+  [1m[36mPatient Load (0.9ms)[0m  [1m[34mSELECT "patients".* FROM "patients"[0m
+  ↳ app/controllers/api/v1/patients_controller.rb:6:in 'Api::V1::PatientsController#index'
+Completed 200 OK in 5ms (Views: 3.8ms | ActiveRecord: 0.8ms | Allocations: 861)
+
+
+Started GET "/api/v1/appointments" for 172.28.128.1 at 2025-11-22 16:05:12 +0300
+Started GET "/api/v1/patients" for 172.28.128.1 at 2025-11-22 16:05:12 +0300
+Started GET "/api/v1/doctors" for 172.28.128.1 at 2025-11-22 16:05:12 +0300
+Processing by Api::V1::PatientsController#index as HTML
+  [1m[36mPatient Load (1.0ms)[0m  [1m[34mSELECT "patients".* FROM "patients"[0m
+  ↳ app/controllers/api/v1/patients_controller.rb:6:in 'Api::V1::PatientsController#index'
+Completed 200 OK in 10ms (Views: 8.5ms | ActiveRecord: 1.0ms | Allocations: 880)
+
+
+Processing by Api::V1::DoctorsController#index as HTML
+  [1m[36mDoctor Load (8.5ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors"[0m
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.8ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (2.9ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Started GET "/api/v1/patients" for 172.28.128.1 at 2025-11-22 16:05:13 +0300
+  [1m[36mDepartment Load (0.8ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.7ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Completed 200 OK in 35ms (Views: 21.5ms | ActiveRecord: 13.6ms | Allocations: 4809)
+
+
+Processing by Api::V1::AppointmentsController#index as HTML
+  [1m[36mAppointment Load (1.9ms)[0m  [1m[34mSELECT "appointments".* FROM "appointments"[0m
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+Started GET "/api/v1/doctors" for 172.28.128.1 at 2025-11-22 16:05:13 +0300
+  [1m[36mDoctor Load (1.6ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.3ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.4ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (1.3ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.6ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (6.0ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.4ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.4ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+Completed 200 OK in 56ms (Views: 42.8ms | ActiveRecord: 12.7ms | Allocations: 9061)
+
+
+Started GET "/api/v1/appointments" for 172.28.128.1 at 2025-11-22 16:05:14 +0300
+Processing by Api::V1::PatientsController#index as HTML
+  [1m[36mPatient Load (1.7ms)[0m  [1m[34mSELECT "patients".* FROM "patients"[0m
+  ↳ app/controllers/api/v1/patients_controller.rb:6:in 'Api::V1::PatientsController#index'
+Completed 200 OK in 7ms (Views: 4.6ms | ActiveRecord: 1.7ms | Allocations: 865)
+
+
+Processing by Api::V1::DoctorsController#index as HTML
+  [1m[36mDoctor Load (0.5ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors"[0m
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.3ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.2ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.3ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.4ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Completed 200 OK in 30ms (Views: 28.0ms | ActiveRecord: 1.8ms | Allocations: 4186)
+
+
+Processing by Api::V1::AppointmentsController#index as HTML
+  [1m[36mAppointment Load (3.8ms)[0m  [1m[34mSELECT "appointments".* FROM "appointments"[0m
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.5ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.5ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.4ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.6ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.5ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.5ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.5ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.6ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+Completed 200 OK in 339ms (Views: 330.8ms | ActiveRecord: 7.8ms | Allocations: 7592)
+
+
+Started GET "/api/v1/appointments" for 172.28.128.1 at 2025-11-22 16:08:59 +0300
+Started GET "/api/v1/patients" for 172.28.128.1 at 2025-11-22 16:08:59 +0300
+Started GET "/api/v1/doctors" for 172.28.128.1 at 2025-11-22 16:08:59 +0300
+Processing by Api::V1::PatientsController#index as HTML
+Processing by Api::V1::AppointmentsController#index as HTML
+Processing by Api::V1::DoctorsController#index as HTML
+  [1m[36mAppointment Load (61.4ms)[0m  [1m[34mSELECT "appointments".* FROM "appointments"[0m
+  [1m[36mPatient Load (87.7ms)[0m  [1m[34mSELECT "patients".* FROM "patients"[0m
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  ↳ app/controllers/api/v1/patients_controller.rb:6:in 'Api::V1::PatientsController#index'
+  [1m[36mDoctor Load (83.5ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors"[0m
+Completed 200 OK in 529ms (Views: 390.4ms | ActiveRecord: 88.6ms | Allocations: 2341)
+
+
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDoctor Load (80.3ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (4.6ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDepartment Load (16.5ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDoctor Load (12.6ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDepartment Load (3.0ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mPatient Load (2.7ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDepartment Load (1.9ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDoctor Load (13.8ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDepartment Load (2.1ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mPatient Load (12.3ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+Completed 200 OK in 527ms (Views: 413.3ms | ActiveRecord: 110.0ms | Allocations: 10242)
+
+
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.5ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.4ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+Completed 200 OK in 568ms (Views: 378.7ms | ActiveRecord: 187.0ms | Allocations: 13247)
+
+
+Started GET "/api/v1/departments" for 172.28.128.1 at 2025-11-22 16:09:01 +0300
+Started GET "/api/v1/doctors" for 172.28.128.1 at 2025-11-22 16:09:01 +0300
+Processing by Api::V1::DoctorsController#index as HTML
+  [1m[36mDoctor Load (4.9ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors"[0m
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Processing by Api::V1::DepartmentsController#index as HTML
+  [1m[36mDepartment Load (3.9ms)[0m  [1m[34mSELECT "departments".* FROM "departments"[0m
+  ↳ app/controllers/api/v1/departments_controller.rb:6:in 'Api::V1::DepartmentsController#index'
+  [1m[36mDepartment Load (16.7ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+Completed 200 OK in 41ms (Views: 32.8ms | ActiveRecord: 3.8ms | Allocations: 889)
+
+
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (1.3ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (1.5ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.9ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Completed 200 OK in 226ms (Views: 199.4ms | ActiveRecord: 24.9ms | Allocations: 5457)
+
+
+Started GET "/api/v1/doctors" for 172.28.128.1 at 2025-11-22 16:09:52 +0300
+Started GET "/api/v1/patients" for 172.28.128.1 at 2025-11-22 16:09:52 +0300
+Started GET "/api/v1/appointments" for 172.28.128.1 at 2025-11-22 16:09:52 +0300
+Processing by Api::V1::PatientsController#index as HTML
+Processing by Api::V1::AppointmentsController#index as HTML
+  [1m[36mPatient Load (183.4ms)[0m  [1m[34mSELECT "patients".* FROM "patients"[0m
+  ↳ app/controllers/api/v1/patients_controller.rb:6:in 'Api::V1::PatientsController#index'
+Completed 200 OK in 641ms (Views: 446.4ms | ActiveRecord: 183.4ms | Allocations: 1209)
+
+
+Processing by Api::V1::DoctorsController#index as HTML
+  [1m[36mAppointment Load (745.6ms)[0m  [1m[34mSELECT "appointments".* FROM "appointments"[0m
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (195.4ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors"[0m
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (12.9ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  [1m[36mDoctor Load (4.0ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+Started GET "/api/v1/doctors" for 172.28.128.1 at 2025-11-22 16:09:56 +0300
+  [1m[36mDepartment Load (29.8ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+Started GET "/api/v1/departments" for 172.28.128.1 at 2025-11-22 16:09:56 +0300
+  [1m[36mPatient Load (13.1ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDepartment Load (15.8ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+  [1m[36mDoctor Load (10.1ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDepartment Load (8.6ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  [1m[36mPatient Load (9.8ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+Completed 200 OK in 970ms (Views: 657.9ms | ActiveRecord: 261.8ms | Allocations: 8902)
+
+
+  [1m[36mDoctor Load (5.3ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (2.6ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (4.9ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (4.3ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+Completed 200 OK in 2008ms (Views: 1205.0ms | ActiveRecord: 799.0ms | Allocations: 14397)
+
+
+Processing by Api::V1::DoctorsController#index as HTML
+  [1m[36mDoctor Load (2.3ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors"[0m
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (1.9ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (6.3ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (7.4ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (41.4ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Completed 200 OK in 262ms (Views: 202.6ms | ActiveRecord: 58.5ms | Allocations: 4319)
+
+
+Processing by Api::V1::DepartmentsController#index as HTML
+  [1m[36mDepartment Load (12.3ms)[0m  [1m[34mSELECT "departments".* FROM "departments"[0m
+  ↳ app/controllers/api/v1/departments_controller.rb:6:in 'Api::V1::DepartmentsController#index'
+Completed 200 OK in 32ms (Views: 19.2ms | ActiveRecord: 12.2ms | Allocations: 847)
+
+
+Started GET "/api/v1/doctors" for 172.28.128.1 at 2025-11-22 16:14:22 +0300
+Started GET "/api/v1/patients" for 172.28.128.1 at 2025-11-22 16:14:22 +0300
+Processing by Api::V1::DoctorsController#index as HTML
+Processing by Api::V1::PatientsController#index as HTML
+  [1m[36mPatient Load (34.4ms)[0m  [1m[34mSELECT "patients".* FROM "patients"[0m
+  [1m[36mDoctor Load (76.5ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors"[0m
+  ↳ app/controllers/api/v1/patients_controller.rb:6:in 'Api::V1::PatientsController#index'
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Completed 200 OK in 158ms (Views: 118.5ms | ActiveRecord: 33.6ms | Allocations: 1385)
+
+
+  [1m[36mDepartment Load (15.6ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (1.7ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (1.0ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+  [1m[36mDepartment Load (0.9ms)[0m  [1m[34mSELECT "departments".* FROM "departments" WHERE "departments"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/doctors_controller.rb:6:in 'Api::V1::DoctorsController#index'
+Completed 200 OK in 535ms (Views: 388.8ms | ActiveRecord: 96.9ms | Allocations: 5425)
+
+
+Started POST "/api/v1/appointments" for 172.28.128.1 at 2025-11-22 16:57:16 +0300
+Processing by Api::V1::AppointmentsController#create as HTML
+  Parameters: {"date" => "2025-04-05T13:30", "doctor_id" => "1", "patient_id" => "2", "status" => "Scheduled", "appointment" => {"doctor_id" => "1", "patient_id" => "2", "date" => "2025-04-05T13:30", "status" => "Scheduled"}}
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN[0m
+  ↳ app/controllers/api/v1/appointments_controller.rb:15:in 'Api::V1::AppointmentsController#create'
+  [1m[36mDoctor Load (1.6ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:15:in 'Api::V1::AppointmentsController#create'
+  [1m[36mPatient Load (0.7ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:15:in 'Api::V1::AppointmentsController#create'
+  [1m[36mAppointment Create (5.5ms)[0m  [1m[32mINSERT INTO "appointments" ("doctor_id", "patient_id", "date", "status", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["doctor_id", 1], ["patient_id", 2], ["date", "2025-04-05 13:30:00"], ["status", "Scheduled"], ["created_at", "2025-11-22 13:57:16.396730"], ["updated_at", "2025-11-22 13:57:16.396730"]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:15:in 'Api::V1::AppointmentsController#create'
+  [1m[36mTRANSACTION (3.0ms)[0m  [1m[35mCOMMIT[0m
+  ↳ app/controllers/api/v1/appointments_controller.rb:15:in 'Api::V1::AppointmentsController#create'
+Completed 201 Created in 221ms (Views: 2.6ms | ActiveRecord: 29.0ms | Allocations: 7643)
+
+
+Started GET "/api/v1/appointments" for 172.28.128.1 at 2025-11-22 16:57:16 +0300
+Processing by Api::V1::AppointmentsController#index as HTML
+  [1m[36mAppointment Load (1.3ms)[0m  [1m[34mSELECT "appointments".* FROM "appointments"[0m
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.3ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.6ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.3ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.7ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.3ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.3ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 3], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mDoctor Load (0.3ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mPatient Load (0.3ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 4], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mCACHE Doctor Load (0.0ms)[0m  [1m[34mSELECT "doctors".* FROM "doctors" WHERE "doctors"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+  [1m[36mCACHE Patient Load (0.0ms)[0m  [1m[34mSELECT "patients".* FROM "patients" WHERE "patients"."id" = $1 LIMIT $2[0m  [["id", 2], ["LIMIT", 1]]
+  ↳ app/controllers/api/v1/appointments_controller.rb:6:in 'Api::V1::AppointmentsController#index'
+Completed 200 OK in 62ms (Views: 57.2ms | ActiveRecord: 4.3ms | Allocations: 9088)
+
+
+Started GET "/login" for 127.0.0.1 at 2025-11-22 22:30:56 +0300
+  [1m[36mActiveRecord::SchemaMigration Load (1.9ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+  
+ActionController::RoutingError (No route matches [GET] "/login"):
+  

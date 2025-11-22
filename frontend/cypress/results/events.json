@@ -1,0 +1,42 @@
+[
+  {
+    "text": "Dashboard metrikleri yüklendi",
+    "timestamp": 1.239
+  },
+  {
+    "text": "Doktor listesine geçtim, Dr Endurance 1 ekleniyor",
+    "timestamp": 1.699
+  },
+  {
+    "text": "Hasta listesine geçtim, Patient 1 ekleniyor",
+    "timestamp": 8.77
+  },
+  {
+    "text": "Randevu planlıyorum, Dr Endurance 1 ile Patient 1",
+    "timestamp": 15.767
+  },
+  {
+    "text": "Dashboard'a döndüm, sayılar kontrol edildi",
+    "timestamp": 22.33
+  },
+  {
+    "text": "Doktor listesine geçtim, Dr Endurance 2 ekleniyor",
+    "timestamp": 27.511
+  },
+  {
+    "text": "Hasta listesine geçtim, Patient 2 ekleniyor",
+    "timestamp": 34.676
+  },
+  {
+    "text": "Randevu planlıyorum, Dr Endurance 2 ile Patient 2",
+    "timestamp": 41.941
+  },
+  {
+    "text": "Dashboard'a döndüm, sayılar kontrol edildi",
+    "timestamp": 51.041
+  },
+  {
+    "text": "Tüm akış tamamlandı",
+    "timestamp": 56.175
+  }
+]
